@@ -1,0 +1,118 @@
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth import login, logout
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.http import JsonResponse
+from django.views.decorators.http import require_http_methods
+from rest_framework import viewsets, status
+from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from .models import Topic, KeyImage
+from .serializers import TopicSerializer, KeyImageSerializer
+import json
+
+
+@login_required
+def index(request):
+    """Main view for the keyboard interface"""
+    return render(request, 'keyboard/index.html')
+
+
+def register_view(request):
+    """User registration view"""
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            # Create default topic for new user
+            Topic.objects.create(user=user, name='Default')
+            return redirect('keyboard:index')
+    else:
+        form = UserCreationForm()
+    return render(request, 'registration/register.html', {'form': form})
+
+
+def login_view(request):
+    """User login view"""
+    if request.method == 'POST':
+        form = AuthenticationForm(data=request.POST)
+        if form.is_valid():
+            login(request, form.get_user())
+            return redirect('keyboard:index')
+    else:
+        form = AuthenticationForm()
+    return render(request, 'registration/login.html', {'form': form})
+
+
+def logout_view(request):
+    """User logout view"""
+    logout(request)
+    return redirect('keyboard:login')
+
+
+class TopicViewSet(viewsets.ModelViewSet):
+    """ViewSet for Topic model"""
+    serializer_class = TopicSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Topic.objects.filter(user=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+    @action(detail=True, methods=['patch'])
+    def rename(self, request, pk=None):
+        """Rename a topic"""
+        topic = self.get_object()
+        new_name = request.data.get('name')
+        if not new_name:
+            return Response({'error': 'Name is required'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        topic.name = new_name
+        topic.save()
+        serializer = self.get_serializer(topic)
+        return Response(serializer.data)
+
+
+class KeyImageViewSet(viewsets.ModelViewSet):
+    """ViewSet for KeyImage model"""
+    serializer_class = KeyImageSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        # Filter by user's topics
+        return KeyImage.objects.filter(topic__user=self.request.user)
+
+    def create(self, request, *args, **kwargs):
+        """Create or update a key image"""
+        topic_id = request.data.get('topic')
+        key_value = request.data.get('key_value')
+        
+        # Verify topic belongs to user
+        topic = get_object_or_404(Topic, id=topic_id, user=request.user)
+        
+        # Check if key image already exists for this topic and key
+        key_image, created = KeyImage.objects.update_or_create(
+            topic=topic,
+            key_value=key_value,
+            defaults={'image': request.FILES.get('image')}
+        )
+        
+        serializer = self.get_serializer(key_image, context={'request': request})
+        return Response(serializer.data, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+    @action(detail=False, methods=['delete'])
+    def delete_by_key(self, request):
+        """Delete a key image by topic and key_value"""
+        topic_id = request.query_params.get('topic')
+        key_value = request.query_params.get('key_value')
+        
+        if not topic_id or not key_value:
+            return Response({'error': 'topic and key_value are required'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        key_image = get_object_or_404(KeyImage, topic_id=topic_id, key_value=key_value, topic__user=request.user)
+        key_image.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
