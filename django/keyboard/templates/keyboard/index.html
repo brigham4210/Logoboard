@@ -10,15 +10,25 @@
 <body>
     <!-- User Info Bar -->
     <div class="user-bar">
-        <span>Welcome, {{ user.username }}!</span>
-        <a href="{% url 'keyboard:logout' %}" class="logout-btn">Logout</a>
+        {% if user.is_authenticated %}
+            <span>Welcome, {{ user.username }}!</span>
+            <a href="{% url 'keyboard:logout' %}" class="logout-btn">Logout</a>
+        {% else %}
+            <span>Interactive Keyboard - Try it out!</span>
+            <div>
+                <a href="{% url 'keyboard:login' %}" class="logout-btn">Login</a>
+                <a href="{% url 'keyboard:register' %}" class="logout-btn">Register</a>
+            </div>
+        {% endif %}
     </div>
 
     <!-- Topics Bar -->
+    {% if user.is_authenticated %}
     <div class="topics-bar">
         <div class="topics-list" id="topicsList"></div>
         <button class="add-topic-btn" id="addTopicBtn">+ Add Topic</button>
     </div>
+    {% endif %}
 
     <div class="keyboard-container">
         <h1 class="title">Interactive Keyboard</h1>
@@ -151,7 +161,12 @@
         </div>
         
         <p class="instruction">Start typing or click the keys to interact!<br>
-        <small>Double-click a key to upload an image | Right-click to reset to default | Double-click a topic to rename</small></p>
+        {% if user.is_authenticated %}
+        <small>Double-click a key to upload an image | Right-click to reset to default | Double-click a topic to rename</small>
+        {% else %}
+        <small>Double-click a key to upload an image | Right-click to reset | Login to save your customizations!</small>
+        {% endif %}
+        </p>
     </div>
 
     <footer class="footer">

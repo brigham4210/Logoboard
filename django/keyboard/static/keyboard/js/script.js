@@ -221,6 +221,12 @@ async function loadSavedImages() {
 
 // Initialize topics
 async function initTopics() {
+    const topicsListElement = document.getElementById('topicsList');
+    if (!topicsListElement) {
+        // User is not authenticated, skip topic initialization
+        return;
+    }
+    
     await fetchTopics();
     
     if (topics.length === 0) {
@@ -342,7 +348,10 @@ async function handleDeleteTopic(topicId) {
 }
 
 // Add topic button handler
-document.getElementById('addTopicBtn').addEventListener('click', addTopic);
+const addTopicBtn = document.getElementById('addTopicBtn');
+if (addTopicBtn) {
+    addTopicBtn.addEventListener('click', addTopic);
+}
 
 // Load saved images on page load
 initTopics();
@@ -434,21 +443,37 @@ keys.forEach(key => {
     // Right-click to reset to original
     key.addEventListener('contextmenu', (e) => {
         e.preventDefault();
-        resetKeyToOriginal(key);
+        const topicsListElement = document.getElementById('topicsList');
+        // For anonymous users, just reset locally without server delete
+        resetKeyToOriginal(key, topicsListElement ? true : false);
     });
 });
 
 // Handle file selection
 fileInput.addEventListener('change', async (e) => {
-    if (e.target.files && e.target.files[0] && currentKeyForImage && currentTopic) {
+    if (e.target.files && e.target.files[0] && currentKeyForImage) {
         const file = e.target.files[0];
         const keyValue = currentKeyForImage.getAttribute('data-key');
         
-        const result = await uploadKeyImage(currentTopic, keyValue, file);
-        if (result && result.image_url) {
-            keyImages.set(currentKeyForImage, result.image_url);
-            applyImageToKey(currentKeyForImage, result.image_url);
-        }
+        // Read file as data URL for preview
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+            const imgUrl = event.target.result;
+            keyImages.set(currentKeyForImage, imgUrl);
+            applyImageToKey(currentKeyForImage, imgUrl);
+            
+            // Only upload to server if user is authenticated (has topics)
+            const topicsListElement = document.getElementById('topicsList');
+            if (topicsListElement && currentTopic) {
+                const result = await uploadKeyImage(currentTopic, keyValue, file);
+                if (result && result.image_url) {
+                    // Update with server URL for authenticated users
+                    keyImages.set(currentKeyForImage, result.image_url);
+                    applyImageToKey(currentKeyForImage, result.image_url);
+                }
+            }
+        };
+        reader.readAsDataURL(file);
     }
     // Reset file input
     fileInput.value = '';

@@ -13,9 +13,8 @@ from .serializers import TopicSerializer, KeyImageSerializer
 import json
 
 
-@login_required
 def index(request):
-    """Main view for the keyboard interface"""
+    """Main view for the keyboard interface - accessible to everyone"""
     return render(request, 'keyboard/index.html')
 
 
