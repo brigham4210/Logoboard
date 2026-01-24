@@ -76,6 +76,12 @@
             color: #666;
             margin-top: 5px;
         }
+        .optional-field label::after {
+            content: " (optional)";
+            color: #999;
+            font-weight: normal;
+            font-size: 12px;
+        }
     </style>
 </head>
 <body>
@@ -84,7 +90,7 @@
         <form method="post">
             {% csrf_token %}
             {% for field in form %}
-                <div class="form-group">
+                <div class="form-group {% if field.name == 'nickname' %}optional-field{% endif %}">
                     {{ field.label_tag }}
                     {{ field }}
                     {% if field.help_text %}

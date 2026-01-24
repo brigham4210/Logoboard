@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, logout
-from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 from rest_framework import viewsets, status
@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from .models import Topic, KeyImage
 from .serializers import TopicSerializer, KeyImageSerializer
+from .forms import CustomUserCreationForm, UserProfileForm
 import json
 
 
@@ -21,7 +22,7 @@ def index(request):
 def register_view(request):
     """User registration view"""
     if request.method == 'POST':
-        form = UserCreationForm(request.POST)
+        form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
@@ -29,7 +30,7 @@ def register_view(request):
             Topic.objects.create(user=user, name='Default')
             return redirect('keyboard:index')
     else:
-        form = UserCreationForm()
+        form = CustomUserCreationForm()
     return render(request, 'registration/register.html', {'form': form})
 
 
@@ -49,6 +50,19 @@ def logout_view(request):
     """User logout view"""
     logout(request)
     return redirect('keyboard:login')
+
+
+@login_required
+def profile_view(request):
+    """User profile edit view"""
+    if request.method == 'POST':
+        form = UserProfileForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            return redirect('keyboard:index')
+    else:
+        form = UserProfileForm(instance=request.user)
+    return render(request, 'keyboard/profile.html', {'form': form})
 
 
 class TopicViewSet(viewsets.ModelViewSet):

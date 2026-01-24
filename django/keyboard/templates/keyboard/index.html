@@ -11,8 +11,11 @@
     <!-- User Info Bar -->
     <div class="user-bar">
         {% if user.is_authenticated %}
-            <span>Welcome, {{ user.username }}!</span>
-            <a href="{% url 'keyboard:logout' %}" class="logout-btn">Logout</a>
+            <span>Welcome, {% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}!</span>
+            <div>
+                <a href="{% url 'keyboard:profile' %}" class="logout-btn">Profile</a>
+                <a href="{% url 'keyboard:logout' %}" class="logout-btn">Logout</a>
+            </div>
         {% else %}
             <span>Interactive Keyboard - Try it out!</span>
             <div>
