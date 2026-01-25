@@ -1,4 +1,4 @@
-/* Profile page styles */
+/* Authentication pages styles (login, register) */
 .auth-container {
     max-width: 400px;
     margin: 100px auto;
@@ -80,6 +80,14 @@
     margin-top: 5px;
 }
 
+.optional-field label::after {
+    content: " (optional)";
+    color: #999;
+    font-weight: normal;
+    font-size: 12px;
+}
+
+/* Profile page specific styles */
 .profile-info {
     background: rgba(102, 126, 234, 0.1);
     padding: 15px;
@@ -94,11 +102,4 @@
 
 .profile-info strong {
     color: #667eea;
-}
-
-.optional-field label::after {
-    content: " (optional)";
-    color: #999;
-    font-weight: normal;
-    font-size: 12px;
 }
