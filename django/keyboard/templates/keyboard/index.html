@@ -11,7 +11,7 @@
     <!-- User Info Bar -->
     <div class="user-bar">
         {% if user.is_authenticated %}
-            <span>Welcome, {% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}!</span>
+            <span>Welcome, <a href="{% url 'keyboard:profile' %}" style="color: white; text-decoration: underline; cursor: pointer;">{% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}</a>!</span>
             <div>
                 <a href="{% url 'keyboard:profile' %}" class="logout-btn">Profile</a>
                 <a href="{% url 'keyboard:logout' %}" class="logout-btn">Logout</a>
