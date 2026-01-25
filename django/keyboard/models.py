@@ -2,6 +2,20 @@ from django.db import models
 from django.contrib.auth.models import User
 
 
+class UserFollow(models.Model):
+    """Model to track user follows/focuses"""
+    follower = models.ForeignKey(User, on_delete=models.CASCADE, related_name='following')
+    followed = models.ForeignKey(User, on_delete=models.CASCADE, related_name='followers')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ['follower', 'followed']
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.follower.username} follows {self.followed.username}"
+
+
 class Topic(models.Model):
     """Topic model for organizing keyboard layouts"""
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='topics')

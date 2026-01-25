@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ topic.name }} - Keyboard</title>
     <link rel="stylesheet" href="{% static 'keyboard/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'keyboard/css/others.css' %}">
 </head>
 <body>
     <!-- User Info Bar -->
@@ -14,12 +15,49 @@
         <div>
             <a href="{% url 'keyboard:index' %}" class="logout-btn">Home</a>
             <a href="{% url 'keyboard:others' %}" class="logout-btn">Others</a>
+            <a href="{% url 'keyboard:focus' %}" class="logout-btn">Focus</a>
             <a href="{% url 'keyboard:profile' %}" class="logout-btn">Profile</a>
             <a href="{% url 'keyboard:logout' %}" class="logout-btn">Logout</a>
         </div>
     </div>
 
     <div class="keyboard-container">
+        <!-- User Info Section -->
+        {% if not is_owner %}
+        <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h2 style="color: white; margin: 0 0 5px 0;">
+                    {% if topic.user.first_name %}{{ topic.user.first_name }} {{ topic.user.last_name }}{% else %}{{ topic.user.username }}{% endif %}'s Keyboards
+                </h2>
+                <p style="color: rgba(255, 255, 255, 0.7); margin: 0; font-size: 14px;">
+                    {{ user_topics.count }} public topic{% if user_topics.count != 1 %}s{% endif %}
+                </p>
+            </div>
+            <button class="follow-btn" id="followBtn" data-user-id="{{ topic.user.id }}" data-following="{% if is_following %}true{% else %}false{% endif %}">
+                {% if is_following %}★ Focusing{% else %}☆ Focus{% endif %}
+            </button>
+        </div>
+        {% endif %}
+
+        <!-- Topics List -->
+        {% if user_topics.count > 1 %}
+        <div style="background: rgba(0, 0, 0, 0.2); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <h3 style="color: white; margin: 0 0 15px 0; font-size: 18px;">
+                {% if is_owner %}Your Topics{% else %}All Topics{% endif %}
+            </h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                {% for user_topic in user_topics %}
+                <a href="{% url 'keyboard:view_keyboard' user_topic.id %}" 
+                   style="padding: 8px 16px; background: {% if user_topic.id == topic.id %}linear-gradient(135deg, #ffd700, #ffed4e){% else %}rgba(255, 255, 255, 0.2){% endif %}; 
+                          color: {% if user_topic.id == topic.id %}#333{% else %}white{% endif %}; text-decoration: none; border-radius: 5px; 
+                          border: 2px solid rgba(255, 255, 255, 0.3); transition: all 0.2s ease; display: inline-block;">
+                    📁 {{ user_topic.name }} ({{ user_topic.key_images.count }})
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
         <h1 class="title">{{ topic.name }}</h1>
         
         <div class="keyboard-wrapper">
@@ -216,6 +254,56 @@
                 }, 150);
             });
         });
+        
+        // Get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+        
+        // Handle follow button
+        const followBtn = document.getElementById('followBtn');
+        if (followBtn) {
+            followBtn.addEventListener('click', async function(e) {
+                e.preventDefault();
+                const userId = this.getAttribute('data-user-id');
+                
+                try {
+                    const response = await fetch(`/toggle-follow/${userId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken,
+                            'Content-Type': 'application/json'
+                        },
+                        credentials: 'same-origin'
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.following) {
+                            this.textContent = '★ Focusing';
+                            this.setAttribute('data-following', 'true');
+                        } else {
+                            this.textContent = '☆ Focus';
+                            this.setAttribute('data-following', 'false');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error toggling follow:', error);
+                }
+            });
+        }
     </script>
 </body>
 </html>

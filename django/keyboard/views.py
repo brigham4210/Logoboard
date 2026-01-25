@@ -9,7 +9,7 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from .models import Topic, KeyImage
+from .models import Topic, KeyImage, UserFollow
 from .serializers import TopicSerializer, KeyImageSerializer
 from .forms import CustomUserCreationForm, UserProfileForm
 import json
@@ -86,11 +86,59 @@ def view_keyboard(request, topic_id):
     
     key_images = KeyImage.objects.filter(topic=topic)
     
+    # Get all topics from the same user (only public ones if not the owner)
+    if topic.user == request.user:
+        user_topics = Topic.objects.filter(user=topic.user).prefetch_related('key_images')
+    else:
+        user_topics = Topic.objects.filter(user=topic.user, is_public=True).prefetch_related('key_images')
+    
+    # Check if current user is following this topic's owner
+    is_following = UserFollow.objects.filter(follower=request.user, followed=topic.user).exists() if topic.user != request.user else False
+    
     return render(request, 'keyboard/view_keyboard.html', {
         'topic': topic,
         'key_images': key_images,
-        'is_owner': topic.user == request.user
+        'is_owner': topic.user == request.user,
+        'user_topics': user_topics,
+        'is_following': is_following
     })
+
+
+@login_required
+def focus_view(request):
+    """View to show keyboards from users that the current user is focusing on"""
+    # Get users that current user is following
+    following_ids = UserFollow.objects.filter(follower=request.user).values_list('followed_id', flat=True)
+    
+    # Get all public topics from followed users
+    topics = Topic.objects.filter(is_public=True, user_id__in=following_ids).select_related('user').prefetch_related('key_images')
+    
+    return render(request, 'keyboard/focus.html', {
+        'topics': topics,
+        'following_ids': list(following_ids)
+    })
+
+
+@login_required
+@require_http_methods(["POST"])
+def toggle_follow(request, user_id):
+    """Toggle follow/unfollow for a user"""
+    if request.user.id == user_id:
+        return JsonResponse({'error': 'Cannot follow yourself'}, status=400)
+    
+    user_to_follow = get_object_or_404(User, id=user_id)
+    
+    follow, created = UserFollow.objects.get_or_create(
+        follower=request.user,
+        followed=user_to_follow
+    )
+    
+    if not created:
+        # Already following, so unfollow
+        follow.delete()
+        return JsonResponse({'status': 'unfollowed', 'following': False})
+    else:
+        return JsonResponse({'status': 'followed', 'following': True})
 
 
 class TopicViewSet(viewsets.ModelViewSet):
