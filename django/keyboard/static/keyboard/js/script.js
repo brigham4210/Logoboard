@@ -252,13 +252,16 @@ function renderTopics() {
     topics.forEach(topic => {
         const tab = document.createElement('div');
         tab.className = 'topic-tab' + (topic.id === currentTopic ? ' active' : '');
+        const privacyIcon = topic.is_public ? '🌐' : '🔒';
+        const privacyTitle = topic.is_public ? 'Public (click to make private)' : 'Private (click to make public)';
         tab.innerHTML = `
             <span class="topic-name" data-topic-id="${topic.id}">${topic.name}</span>
+            <span class="privacy-toggle" data-topic-id="${topic.id}" title="${privacyTitle}">${privacyIcon}</span>
             ${topics.length > 1 ? `<button class="delete-topic" data-topic-id="${topic.id}">×</button>` : ''}
         `;
         
         tab.addEventListener('click', (e) => {
-            if (!e.target.classList.contains('delete-topic')) {
+            if (!e.target.classList.contains('delete-topic') && !e.target.classList.contains('privacy-toggle')) {
                 switchTopic(topic.id);
             }
         });
@@ -268,6 +271,14 @@ function renderTopics() {
             e.stopPropagation();
             renameTopic(topic.id);
         });
+        
+        const privacyToggle = tab.querySelector('.privacy-toggle');
+        if (privacyToggle) {
+            privacyToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleTopicPrivacy(topic.id);
+            });
+        }
         
         const deleteBtn = tab.querySelector('.delete-topic');
         if (deleteBtn) {
@@ -322,6 +333,31 @@ async function renameTopic(topicId) {
             renderTopics();
             updateTitle();
         }
+    }
+}
+
+// Toggle topic privacy
+async function toggleTopicPrivacy(topicId) {
+    const topic = topics.find(t => t.id === topicId);
+    if (!topic) return;
+    
+    try {
+        const response = await fetch(`${TOPICS_URL}${topicId}/toggle_privacy/`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken
+            },
+            credentials: 'same-origin'
+        });
+        
+        if (response.ok) {
+            const updated = await response.json();
+            topic.is_public = updated.is_public;
+            renderTopics();
+        }
+    } catch (error) {
+        console.error('Error toggling topic privacy:', error);
     }
 }
 

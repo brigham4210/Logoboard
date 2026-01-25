@@ -28,5 +28,5 @@ class TopicSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Topic
-        fields = ['id', 'name', 'created_at', 'updated_at', 'key_images']
+        fields = ['id', 'name', 'is_public', 'created_at', 'updated_at', 'key_images']
         read_only_fields = ['created_at', 'updated_at']

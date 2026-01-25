@@ -202,6 +202,17 @@ body {
     background: rgba(255, 0, 0, 0.9);
 }
 
+.topic-tab .privacy-toggle {
+    cursor: pointer;
+    font-size: 16px;
+    user-select: none;
+    transition: transform 0.2s ease;
+}
+
+.topic-tab .privacy-toggle:hover {
+    transform: scale(1.2);
+}
+
 .add-topic-btn {
     padding: 8px 16px;
     background: linear-gradient(135deg, #667eea, #764ba2);

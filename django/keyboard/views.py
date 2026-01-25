@@ -69,8 +69,8 @@ def profile_view(request):
 @login_required
 def others_view(request):
     """View to show other users' topics and keyboards"""
-    # Get all topics from other users (not the current user), not sorted by user
-    topics = Topic.objects.exclude(user=request.user).select_related('user').prefetch_related('key_images')
+    # Get all public topics from other users (not the current user)
+    topics = Topic.objects.filter(is_public=True).exclude(user=request.user).select_related('user').prefetch_related('key_images')
     
     return render(request, 'keyboard/others.html', {'topics': topics})
 
@@ -79,6 +79,11 @@ def others_view(request):
 def view_keyboard(request, topic_id):
     """View to display a full keyboard for a specific topic"""
     topic = get_object_or_404(Topic, id=topic_id)
+    
+    # Check if user can view this topic (owner or public)
+    if topic.user != request.user and not topic.is_public:
+        return redirect('keyboard:others')
+    
     key_images = KeyImage.objects.filter(topic=topic)
     
     return render(request, 'keyboard/view_keyboard.html', {
@@ -108,6 +113,20 @@ class TopicViewSet(viewsets.ModelViewSet):
             return Response({'error': 'Name is required'}, status=status.HTTP_400_BAD_REQUEST)
         
         topic.name = new_name
+        topic.save()
+        serializer = self.get_serializer(topic)
+        return Response(serializer.data)
+
+    @action(detail=True, methods=['patch'])
+    def toggle_privacy(self, request, pk=None):
+        """Toggle topic privacy (public/private)"""
+        topic = self.get_object()
+        is_public = request.data.get('is_public')
+        if is_public is None:
+            # Toggle if not specified
+            topic.is_public = not topic.is_public
+        else:
+            topic.is_public = is_public
         topic.save()
         serializer = self.get_serializer(topic)
         return Response(serializer.data)

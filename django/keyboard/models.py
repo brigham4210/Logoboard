@@ -6,6 +6,7 @@ class Topic(models.Model):
     """Topic model for organizing keyboard layouts"""
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='topics')
     name = models.CharField(max_length=100)
+    is_public = models.BooleanField(default=True)  # Privacy setting
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
