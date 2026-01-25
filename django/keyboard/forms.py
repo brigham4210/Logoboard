@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 
 
 class CustomUserCreationForm(UserCreationForm):
-    email = forms.EmailField(required=True, help_text='Required. Enter a valid email address.')
+    email = forms.EmailField(required=False, help_text='Optional. Enter a valid email address.')
     nickname = forms.CharField(max_length=150, required=False, help_text='Optional. Your display name.', label='Nickname')
 
     class Meta:
@@ -21,6 +21,7 @@ class CustomUserCreationForm(UserCreationForm):
 
 
 class UserProfileForm(forms.ModelForm):
+    email = forms.EmailField(required=False)
     nickname = forms.CharField(max_length=150, required=False, help_text='Optional. Your display name.', label='Nickname')
 
     class Meta:
