@@ -28,7 +28,9 @@
             {% for topic in topics %}
                 <div class="topic-item">
                     <div class="topic-header">
-                        <span class="topic-name">📁 {{ topic.name }}</span>
+                        <a href="{% url 'keyboard:view_keyboard' topic.id %}" class="topic-name" style="text-decoration: none; color: inherit; cursor: pointer;">
+                            📁 {{ topic.name }}
+                        </a>
                         <span style="color: rgba(255, 255, 255, 0.6); font-size: 14px; margin-left: 10px;">
                             by {% if topic.user.first_name %}{{ topic.user.first_name }} {{ topic.user.last_name }}{% else %}{{ topic.user.username }}{% endif %}
                         </span>

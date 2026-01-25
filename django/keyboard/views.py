@@ -75,6 +75,19 @@ def others_view(request):
     return render(request, 'keyboard/others.html', {'topics': topics})
 
 
+@login_required
+def view_keyboard(request, topic_id):
+    """View to display a full keyboard for a specific topic"""
+    topic = get_object_or_404(Topic, id=topic_id)
+    key_images = KeyImage.objects.filter(topic=topic)
+    
+    return render(request, 'keyboard/view_keyboard.html', {
+        'topic': topic,
+        'key_images': key_images,
+        'is_owner': topic.user == request.user
+    })
+
+
 class TopicViewSet(viewsets.ModelViewSet):
     """ViewSet for Topic model"""
     serializer_class = TopicSerializer
