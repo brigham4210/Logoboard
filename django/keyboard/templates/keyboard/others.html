@@ -42,7 +42,6 @@
                             {% for key_image in topic.key_images.all %}
                                 <div class="key-preview">
                                     <img src="{{ key_image.image.url }}" alt="{{ key_image.key_value }}">
-                                    <span class="key-label">{{ key_image.key_value }}</span>
                                 </div>
                             {% endfor %}
                         </div>
