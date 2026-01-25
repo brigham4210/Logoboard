@@ -10,17 +10,11 @@
     <link rel="stylesheet" href="{% static 'keyboard/css/view_keyboard.css' %}">
 </head>
 <body>
-    <!-- User Info Bar -->
-    <div class="user-bar">
-        <span>{{ topic.name }} by {% if topic.user.first_name %}{{ topic.user.first_name }} {{ topic.user.last_name }}{% else %}{{ topic.user.username }}{% endif %}</span>
-        <div>
-            <a href="{% url 'keyboard:index' %}" class="logout-btn">Home</a>
-            <a href="{% url 'keyboard:others' %}" class="logout-btn">Others</a>
-            <a href="{% url 'keyboard:focus' %}" class="logout-btn">Focus</a>
-            <a href="{% url 'keyboard:profile' %}" class="logout-btn">Profile</a>
-            <a href="{% url 'keyboard:logout' %}" class="logout-btn">Logout</a>
-        </div>
-    </div>
+    {% if topic.user.first_name %}
+        {% include 'keyboard/includes/user_bar.html' with page_title=topic.name|add:" by "|add:topic.user.first_name|add:" "|add:topic.user.last_name %}
+    {% else %}
+        {% include 'keyboard/includes/user_bar.html' with page_title=topic.name|add:" by "|add:topic.user.username %}
+    {% endif %}
 
     <div class="keyboard-container">
         <!-- User Info Section -->

@@ -1,0 +1,23 @@
+<!-- User Info Bar -->
+<div class="user-bar">
+    {% if user.is_authenticated %}
+        {% if show_welcome %}
+            <span>Welcome, <a href="{% url 'keyboard:profile' %}" class="user-profile-link">{% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}</a>!</span>
+        {% else %}
+            <span>{{ page_title|default:"Interactive Keyboard" }}</span>
+        {% endif %}
+        <div>
+            <a href="{% url 'keyboard:index' %}" class="logout-btn">Home</a>
+            <a href="{% url 'keyboard:others' %}" class="logout-btn">Others</a>
+            <a href="{% url 'keyboard:focus' %}" class="logout-btn">Focus</a>
+            <a href="{% url 'keyboard:profile' %}" class="logout-btn">Profile</a>
+            <a href="{% url 'keyboard:logout' %}" class="logout-btn">Logout</a>
+        </div>
+    {% else %}
+        <span>Interactive Keyboard - Try it out!</span>
+        <div>
+            <a href="{% url 'keyboard:login' %}" class="logout-btn">Login</a>
+            <a href="{% url 'keyboard:register' %}" class="logout-btn">Register</a>
+        </div>
+    {% endif %}
+</div>

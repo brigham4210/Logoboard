@@ -9,16 +9,7 @@
     <link rel="stylesheet" href="{% static 'keyboard/css/others.css' %}">
 </head>
 <body>
-    <!-- User Info Bar -->
-    <div class="user-bar">
-        <span>Others' Keyboards</span>
-        <div>
-            <a href="{% url 'keyboard:index' %}" class="logout-btn">Home</a>
-            <a href="{% url 'keyboard:focus' %}" class="logout-btn">Focus</a>
-            <a href="{% url 'keyboard:profile' %}" class="logout-btn">Profile</a>
-            <a href="{% url 'keyboard:logout' %}" class="logout-btn">Logout</a>
-        </div>
-    </div>
+    {% include 'keyboard/includes/user_bar.html' with page_title="Others' Keyboards" %}
 
     <div class="others-container">
         <a href="{% url 'keyboard:index' %}" class="back-btn">← Back to My Keyboard</a>
