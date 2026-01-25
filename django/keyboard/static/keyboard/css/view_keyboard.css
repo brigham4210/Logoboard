@@ -1,0 +1,71 @@
+/* View keyboard page specific styles */
+
+/* User info section */
+.user-info-section {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.user-info-section h2 {
+    color: white;
+    margin: 0 0 5px 0;
+}
+
+.user-info-section p {
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0;
+    font-size: 14px;
+}
+
+/* Topics list section */
+.topics-list-section {
+    background: rgba(0, 0, 0, 0.2);
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.topics-list-section h3 {
+    color: white;
+    margin: 0 0 15px 0;
+    font-size: 18px;
+}
+
+.topics-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.topic-pill {
+    padding: 8px 16px;
+    text-decoration: none;
+    border-radius: 5px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.2s ease;
+    display: inline-block;
+}
+
+.topic-pill:not(.active) {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+.topic-pill.active {
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #333;
+}
+
+.topic-pill:hover {
+    transform: translateY(-2px);
+}
+
+.back-link {
+    color: white;
+    text-decoration: underline;
+}

@@ -23,19 +23,19 @@
     <div class="others-container">
         <a href="{% url 'keyboard:index' %}" class="back-btn">← Back to My Keyboard</a>
 
-        <h1 style="color: white; margin-bottom: 30px;">Explore Others' Keyboards</h1>
+        <h1>Explore Others' Keyboards</h1>
 
         {% if topics %}
             {% for topic in topics %}
                 <div class="topic-item">
                     <div class="topic-header">
-                        <a href="{% url 'keyboard:view_keyboard' topic.id %}" class="topic-name" style="text-decoration: none; color: inherit; cursor: pointer;">
+                        <a href="{% url 'keyboard:view_keyboard' topic.id %}" class="topic-name">
                             📁 {{ topic.name }}
                         </a>
-                        <span style="color: rgba(255, 255, 255, 0.6); font-size: 14px; margin-left: 10px;">
+                        <span class="topic-author">
                             by {% if topic.user.first_name %}{{ topic.user.first_name }} {{ topic.user.last_name }}{% else %}{{ topic.user.username }}{% endif %}
                         </span>
-                        <span style="color: rgba(255, 255, 255, 0.5); font-size: 14px; margin-left: 10px;">
+                        <span class="topic-key-count">
                             ({{ topic.key_images.count }} key{% if topic.key_images.count != 1 %}s{% endif %})
                         </span>
                     </div>

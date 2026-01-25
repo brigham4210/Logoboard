@@ -7,6 +7,7 @@
     <title>{{ topic.name }} - Keyboard</title>
     <link rel="stylesheet" href="{% static 'keyboard/css/style.css' %}">
     <link rel="stylesheet" href="{% static 'keyboard/css/others.css' %}">
+    <link rel="stylesheet" href="{% static 'keyboard/css/view_keyboard.css' %}">
 </head>
 <body>
     <!-- User Info Bar -->
@@ -24,12 +25,12 @@
     <div class="keyboard-container">
         <!-- User Info Section -->
         {% if not is_owner %}
-        <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+        <div class="user-info-section">
             <div>
-                <h2 style="color: white; margin: 0 0 5px 0;">
+                <h2>
                     {% if topic.user.first_name %}{{ topic.user.first_name }} {{ topic.user.last_name }}{% else %}{{ topic.user.username }}{% endif %}'s Keyboards
                 </h2>
-                <p style="color: rgba(255, 255, 255, 0.7); margin: 0; font-size: 14px;">
+                <p>
                     {{ user_topics.count }} public topic{% if user_topics.count != 1 %}s{% endif %}
                 </p>
             </div>
@@ -41,16 +42,14 @@
 
         <!-- Topics List -->
         {% if user_topics.count > 1 %}
-        <div style="background: rgba(0, 0, 0, 0.2); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-            <h3 style="color: white; margin: 0 0 15px 0; font-size: 18px;">
+        <div class="topics-list-section">
+            <h3>
                 {% if is_owner %}Your Topics{% else %}All Topics{% endif %}
             </h3>
-            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <div class="topics-nav">
                 {% for user_topic in user_topics %}
                 <a href="{% url 'keyboard:view_keyboard' user_topic.id %}" 
-                   style="padding: 8px 16px; background: {% if user_topic.id == topic.id %}linear-gradient(135deg, #ffd700, #ffed4e){% else %}rgba(255, 255, 255, 0.2){% endif %}; 
-                          color: {% if user_topic.id == topic.id %}#333{% else %}white{% endif %}; text-decoration: none; border-radius: 5px; 
-                          border: 2px solid rgba(255, 255, 255, 0.3); transition: all 0.2s ease; display: inline-block;">
+                   class="topic-pill {% if user_topic.id == topic.id %}active{% endif %}">
                     📁 {{ user_topic.name }} ({{ user_topic.key_images.count }})
                 </a>
                 {% endfor %}
@@ -188,7 +187,7 @@
         </div>
         
         <p class="instruction">
-            <a href="{% url 'keyboard:others' %}" style="color: white; text-decoration: underline;">← Back to Others' Keyboards</a>
+            <a href="{% url 'keyboard:others' %}" class="back-link">← Back to Others' Keyboards</a>
         </p>
     </div>
 

@@ -4,6 +4,11 @@
     margin: 0 auto;
 }
 
+.others-container h1 {
+    color: white;
+    margin-bottom: 30px;
+}
+
 .user-section {
     margin-bottom: 40px;
     padding: 20px;
@@ -38,6 +43,21 @@
 
 .topic-name {
     font-weight: bold;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.topic-author {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 14px;
+    margin-left: 10px;
+}
+
+.topic-key-count {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 14px;
+    margin-left: 10px;
 }
 
 .keyboard-preview {

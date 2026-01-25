@@ -46,6 +46,12 @@ body {
     transform: translateY(-2px);
 }
 
+.user-profile-link {
+    color: white;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 .keyboard-container {
     background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(10px);
