@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, logout
+from django.contrib.auth.models import User
 from django.contrib.auth.forms import AuthenticationForm
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
@@ -63,6 +64,24 @@ def profile_view(request):
     else:
         form = UserProfileForm(instance=request.user)
     return render(request, 'keyboard/profile.html', {'form': form})
+
+
+@login_required
+def others_view(request):
+    """View to show other users' topics and keyboards"""
+    # Get all topics from other users (not the current user)
+    other_users = User.objects.exclude(id=request.user.id)
+    users_data = []
+    
+    for user in other_users:
+        topics = Topic.objects.filter(user=user).prefetch_related('key_images')
+        if topics.exists():
+            users_data.append({
+                'user': user,
+                'topics': topics
+            })
+    
+    return render(request, 'keyboard/others.html', {'users_data': users_data})
 
 
 class TopicViewSet(viewsets.ModelViewSet):
