@@ -69,19 +69,10 @@ def profile_view(request):
 @login_required
 def others_view(request):
     """View to show other users' topics and keyboards"""
-    # Get all topics from other users (not the current user)
-    other_users = User.objects.exclude(id=request.user.id)
-    users_data = []
+    # Get all topics from other users (not the current user), not sorted by user
+    topics = Topic.objects.exclude(user=request.user).select_related('user').prefetch_related('key_images')
     
-    for user in other_users:
-        topics = Topic.objects.filter(user=user).prefetch_related('key_images')
-        if topics.exists():
-            users_data.append({
-                'user': user,
-                'topics': topics
-            })
-    
-    return render(request, 'keyboard/others.html', {'users_data': users_data})
+    return render(request, 'keyboard/others.html', {'topics': topics})
 
 
 class TopicViewSet(viewsets.ModelViewSet):

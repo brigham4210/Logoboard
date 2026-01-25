@@ -6,115 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Others' Keyboards</title>
     <link rel="stylesheet" href="{% static 'keyboard/css/style.css' %}">
-    <style>
-        .others-container {
-            padding: 20px;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        .user-section {
-            margin-bottom: 40px;
-            padding: 20px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .user-header {
-            font-size: 24px;
-            color: #4fc3f7;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid rgba(79, 195, 247, 0.3);
-        }
-
-        .topic-item {
-            margin-bottom: 30px;
-            padding: 15px;
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 8px;
-        }
-
-        .topic-header {
-            font-size: 20px;
-            color: #81c784;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .topic-name {
-            font-weight: bold;
-        }
-
-        .keyboard-preview {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 10px;
-        }
-
-        .key-preview {
-            width: 60px;
-            height: 60px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 5px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            color: white;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .key-preview img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            position: absolute;
-            top: 0;
-            left: 0;
-        }
-
-        .key-label {
-            position: relative;
-            z-index: 1;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
-            font-weight: bold;
-        }
-
-        .no-keys {
-            color: rgba(255, 255, 255, 0.5);
-            font-style: italic;
-        }
-
-        .back-btn {
-            display: inline-block;
-            padding: 10px 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            transition: transform 0.2s;
-        }
-
-        .back-btn:hover {
-            transform: translateY(-2px);
-        }
-
-        .no-users {
-            text-align: center;
-            color: rgba(255, 255, 255, 0.6);
-            font-size: 18px;
-            padding: 40px;
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'keyboard/css/others.css' %}">
 </head>
 <body>
     <!-- User Info Bar -->
@@ -132,36 +24,31 @@
 
         <h1 style="color: white; margin-bottom: 30px;">Explore Others' Keyboards</h1>
 
-        {% if users_data %}
-            {% for user_info in users_data %}
-                <div class="user-section">
-                    <div class="user-header">
-                        👤 {% if user_info.user.first_name %}{{ user_info.user.first_name }} {{ user_info.user.last_name }}{% else %}{{ user_info.user.username }}{% endif %}
+        {% if topics %}
+            {% for topic in topics %}
+                <div class="topic-item">
+                    <div class="topic-header">
+                        <span class="topic-name">📁 {{ topic.name }}</span>
+                        <span style="color: rgba(255, 255, 255, 0.6); font-size: 14px; margin-left: 10px;">
+                            by {% if topic.user.first_name %}{{ topic.user.first_name }} {{ topic.user.last_name }}{% else %}{{ topic.user.username }}{% endif %}
+                        </span>
+                        <span style="color: rgba(255, 255, 255, 0.5); font-size: 14px; margin-left: 10px;">
+                            ({{ topic.key_images.count }} key{% if topic.key_images.count != 1 %}s{% endif %})
+                        </span>
                     </div>
 
-                    {% for topic in user_info.topics %}
-                        <div class="topic-item">
-                            <div class="topic-header">
-                                <span class="topic-name">📁 {{ topic.name }}</span>
-                                <span style="color: rgba(255, 255, 255, 0.5); font-size: 14px;">
-                                    ({{ topic.key_images.count }} key{% if topic.key_images.count != 1 %}s{% endif %})
-                                </span>
-                            </div>
-
-                            {% if topic.key_images.all %}
-                                <div class="keyboard-preview">
-                                    {% for key_image in topic.key_images.all %}
-                                        <div class="key-preview">
-                                            <img src="{{ key_image.image.url }}" alt="{{ key_image.key_value }}">
-                                            <span class="key-label">{{ key_image.key_value }}</span>
-                                        </div>
-                                    {% endfor %}
+                    {% if topic.key_images.all %}
+                        <div class="keyboard-preview">
+                            {% for key_image in topic.key_images.all %}
+                                <div class="key-preview">
+                                    <img src="{{ key_image.image.url }}" alt="{{ key_image.key_value }}">
+                                    <span class="key-label">{{ key_image.key_value }}</span>
                                 </div>
-                            {% else %}
-                                <div class="no-keys">No custom keys in this topic</div>
-                            {% endif %}
+                            {% endfor %}
                         </div>
-                    {% endfor %}
+                    {% else %}
+                        <div class="no-keys">No custom keys in this topic</div>
+                    {% endif %}
                 </div>
             {% endfor %}
         {% else %}
