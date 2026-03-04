@@ -46,34 +46,29 @@ A Django-powered interactive keyboard application with user authentication where
 
 ### Setup Instructions
 
-1. **Navigate to the project directory**
-   ```bash
-   cd "Keyboard Django"
-   ```
-
-2. **Install dependencies**
+1. **Install dependencies**
    ```bash
    pip install -r requirements.txt
    ```
 
-3. **Run database migrations**
+2. **Run database migrations**
    ```bash
    python manage.py makemigrations
    python manage.py migrate
    ```
 
-4. **Create a superuser (admin account)**
+3. **Create a superuser (admin account)**
    ```bash
    python manage.py createsuperuser
    ```
    Follow the prompts to create your admin account.
 
-5. **Run the development server**
+4. **Run the development server**
    ```bash
    python manage.py runserver
    ```
 
-6. **Access the application**
+5. **Access the application**
    - Open your browser and go to: `http://127.0.0.1:8000/`
    - Register a new account or login
    - Admin panel available at: `http://127.0.0.1:8000/admin/`
