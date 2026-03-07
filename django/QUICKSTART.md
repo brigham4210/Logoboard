@@ -52,6 +52,27 @@ Access the Django admin at `http://127.0.0.1:8000/admin/` to:
 - View all topics and key images
 - Moderate content
 
+## Email Setup (Password Reset)
+
+1. Ensure your `.env` has SMTP values (`EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, etc.).
+2. Export `.env` values in your current zsh terminal:
+   ```bash
+   cd /path/to/Keyboard\ Django
+   source .venv/bin/activate
+   set -a
+   source .env
+   set +a
+   ```
+3. Verify variables are loaded:
+   ```bash
+   echo $EMAIL_BACKEND
+   echo $EMAIL_HOST_USER
+   ```
+4. Start Django in the same terminal:
+   ```bash
+   python3 manage.py runserver
+   ```
+
 ## Troubleshooting
 
 ### Port already in use
