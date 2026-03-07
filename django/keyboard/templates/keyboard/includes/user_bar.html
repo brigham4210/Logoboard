@@ -7,6 +7,9 @@
             <span>{{ page_title|default:"Interactive Keyboard" }}</span>
         {% endif %}
         <div>
+            {% if user.is_superuser %}
+                <a href="{% url 'admin:index' %}" class="logout-btn">Admin</a>
+            {% endif %}
             <a href="{% url 'keyboard:index' %}" class="logout-btn">Home</a>
             <a href="{% url 'keyboard:others' %}" class="logout-btn">Others</a>
             <a href="{% url 'keyboard:focus' %}" class="logout-btn">Focus</a>
