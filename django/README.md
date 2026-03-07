@@ -1,4 +1,4 @@
-<link rel="icon" type="image/x-icon" href="{% static 'keyboard/favicon.ico' %}"># Interactive Keyboard - KeyCanvas
+<link rel="icon" type="image/x-icon" href="{% static 'keyboard/favicon.ico' %}"># Interactive Keyboard - Logoboard
 
 A Django-powered interactive keyboard application with user authentication where each user can customize keys with images and organize them into topics. All data is stored in a database with user-specific access control.
 
@@ -93,7 +93,7 @@ A Django-powered interactive keyboard application with user authentication where
 
 ```
 Keyboard Django/
-├── keycanvas/                # Django project settings
+├── logoboard/               # Django project settings
 │   ├── settings.py           # Configuration
 │   ├── urls.py              # Main URL routing
 │   └── wsgi.py              # WSGI configuration
