@@ -1,8 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
-from django.contrib.auth.forms import AuthenticationForm
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 from rest_framework import viewsets, status
@@ -11,46 +9,13 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from .models import Topic, KeyImage, UserFollow
 from .serializers import TopicSerializer, KeyImageSerializer
-from .forms import CustomUserCreationForm, UserProfileForm
+from .forms import UserProfileForm
 import json
 
 
 def index(request):
     """Main view for the keyboard interface - accessible to everyone"""
-    return render(request, 'keyboard/index.html')
-
-
-def register_view(request):
-    """User registration view"""
-    if request.method == 'POST':
-        form = CustomUserCreationForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            login(request, user)
-            # Create default topic for new user
-            Topic.objects.create(user=user, name='Default')
-            return redirect('keyboard:index')
-    else:
-        form = CustomUserCreationForm()
-    return render(request, 'registration/register.html', {'form': form})
-
-
-def login_view(request):
-    """User login view"""
-    if request.method == 'POST':
-        form = AuthenticationForm(data=request.POST)
-        if form.is_valid():
-            login(request, form.get_user())
-            return redirect('keyboard:index')
-    else:
-        form = AuthenticationForm()
-    return render(request, 'registration/login.html', {'form': form})
-
-
-def logout_view(request):
-    """User logout view"""
-    logout(request)
-    return redirect('keyboard:login')
+    return render(request, 'index.html')
 
 
 @login_required
@@ -63,7 +28,7 @@ def profile_view(request):
             return redirect('keyboard:index')
     else:
         form = UserProfileForm(instance=request.user)
-    return render(request, 'keyboard/profile.html', {'form': form})
+    return render(request, 'profile.html', {'form': form})
 
 
 @login_required
@@ -72,7 +37,7 @@ def others_view(request):
     # Get all public topics from other users (not the current user)
     topics = Topic.objects.filter(is_public=True).exclude(user=request.user).select_related('user').prefetch_related('key_images')
     
-    return render(request, 'keyboard/others.html', {'topics': topics})
+    return render(request, 'others.html', {'topics': topics})
 
 
 @login_required
@@ -95,7 +60,7 @@ def view_keyboard(request, topic_id):
     # Check if current user is following this topic's owner
     is_following = UserFollow.objects.filter(follower=request.user, followed=topic.user).exists() if topic.user != request.user else False
     
-    return render(request, 'keyboard/view_keyboard.html', {
+    return render(request, 'view_keyboard.html', {
         'topic': topic,
         'key_images': key_images,
         'is_owner': topic.user == request.user,
@@ -113,7 +78,7 @@ def focus_view(request):
     # Get all public topics from followed users
     topics = Topic.objects.filter(is_public=True, user_id__in=following_ids).select_related('user').prefetch_related('key_images')
     
-    return render(request, 'keyboard/focus.html', {
+    return render(request, 'focus.html', {
         'topics': topics,
         'following_ids': list(following_ids)
     })

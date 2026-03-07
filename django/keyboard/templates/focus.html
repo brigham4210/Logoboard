@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{% static 'keyboard/css/others.css' %}">
 </head>
 <body>
-    {% include 'keyboard/includes/user_bar.html' with page_title="Focused Users" %}
+    {% include 'user_bar.html' with page_title="Focused Users" %}
 
     <div class="others-container">
         <a href="{% url 'keyboard:others' %}" class="back-btn">← Back to All Keyboards</a>

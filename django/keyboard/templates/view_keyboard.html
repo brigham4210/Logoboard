@@ -11,9 +11,9 @@
 </head>
 <body>
     {% if topic.user.first_name %}
-        {% include 'keyboard/includes/user_bar.html' with page_title=topic.name|add:" by "|add:topic.user.first_name|add:" "|add:topic.user.last_name %}
+        {% include 'user_bar.html' with page_title=topic.name|add:" by "|add:topic.user.first_name|add:" "|add:topic.user.last_name %}
     {% else %}
-        {% include 'keyboard/includes/user_bar.html' with page_title=topic.name|add:" by "|add:topic.user.username %}
+        {% include 'user_bar.html' with page_title=topic.name|add:" by "|add:topic.user.username %}
     {% endif %}
 
     <div class="keyboard-container">

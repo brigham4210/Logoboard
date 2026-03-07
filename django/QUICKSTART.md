@@ -88,5 +88,7 @@ mkdir -p media/key_images
 ## Next Steps
 
 - Customize the appearance in `keyboard/static/keyboard/css/style.css`
+- Update keyboard pages in `keyboard/templates/` (flat template structure)
+- Update auth pages in `registration/templates/` and auth logic in `registration/`
 - Add new features by extending the models in `keyboard/models.py`
 - Deploy to production (see README.md for deployment guide)

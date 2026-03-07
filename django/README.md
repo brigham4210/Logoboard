@@ -1,4 +1,4 @@
-<link rel="icon" type="image/x-icon" href="{% static 'keyboard/favicon.ico' %}"># Interactive Keyboard - Logoboard
+# Interactive Keyboard - Logoboard
 
 A Django-powered interactive keyboard application with user authentication where each user can customize keys with images and organize them into topics. All data is stored in a database with user-specific access control.
 
@@ -32,7 +32,7 @@ A Django-powered interactive keyboard application with user authentication where
 
 ## Tech Stack
 
-- **Backend**: Django 4.2+ with Django REST Framework
+- **Backend**: Django 4.2.x with Django REST Framework
 - **Database**: SQLite (default, can be changed to PostgreSQL/MySQL)
 - **Frontend**: Vanilla JavaScript with Fetch API
 - **Styling**: CSS3 with modern effects
@@ -99,7 +99,7 @@ Keyboard Django/
 │   └── wsgi.py              # WSGI configuration
 ├── keyboard/                 # Main Django app
 │   ├── models.py            # Database models (Topic, KeyImage)
-│   ├── views.py             # Views and API endpoints
+│   ├── views.py             # Keyboard pages and API endpoints
 │   ├── serializers.py       # REST API serializers
 │   ├── urls.py              # App URL routing
 │   ├── admin.py             # Admin interface configuration
@@ -107,9 +107,12 @@ Keyboard Django/
 │   │   └── keyboard/
 │   │       ├── css/         # Stylesheets
 │   │       └── js/          # JavaScript files
-│   └── templates/           # HTML templates
-│       ├── keyboard/        # App templates
-│       └── registration/    # Auth templates
+│   └── templates/           # Flat HTML templates (index, profile, others, etc.)
+├── registration/            # Authentication app
+│   ├── forms.py             # Custom registration form
+│   ├── views.py             # Register/login/logout views
+│   ├── urls.py              # Auth URL routing
+│   └── templates/           # Flat auth templates (login, register)
 ├── media/                    # User uploaded images
 ├── manage.py                # Django management script
 ├── requirements.txt         # Python dependencies
@@ -172,8 +175,7 @@ The original static version (without Django) can be found at:
 
 ## License
 
-All rights reserved © 2025
-- **FileReader API**: Image upload handling
+Copyright © 2025 Interactive Keyboard. All rights reserved.
 
 ## Browser Compatibility
 
@@ -181,10 +183,6 @@ Works best in modern browsers:
 - Chrome/Edge (recommended)
 - Firefox
 - Safari
-
-## License
-
-Copyright © 2025 Interactive Keyboard. All rights reserved.
 
 ## Contributing
 

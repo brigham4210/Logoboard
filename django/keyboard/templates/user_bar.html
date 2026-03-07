@@ -14,13 +14,13 @@
             <a href="{% url 'keyboard:others' %}" class="logout-btn">Others</a>
             <a href="{% url 'keyboard:focus' %}" class="logout-btn">Focus</a>
             <a href="{% url 'keyboard:profile' %}" class="logout-btn">Profile</a>
-            <a href="{% url 'keyboard:logout' %}" class="logout-btn">Logout</a>
+            <a href="{% url 'registration:logout' %}" class="logout-btn">Logout</a>
         </div>
     {% else %}
         <span>Interactive Keyboard - Try it out!</span>
         <div>
-            <a href="{% url 'keyboard:login' %}" class="logout-btn">Login</a>
-            <a href="{% url 'keyboard:register' %}" class="logout-btn">Register</a>
+            <a href="{% url 'registration:login' %}" class="logout-btn">Login</a>
+            <a href="{% url 'registration:register' %}" class="logout-btn">Register</a>
         </div>
     {% endif %}
 </div>
