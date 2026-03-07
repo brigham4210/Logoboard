@@ -40,6 +40,9 @@
             <button type="submit" class="btn-submit">Save Changes</button>
         </form>
         <div class="auth-link">
+            <a href="{% url 'registration:password_change' %}">Change Password</a>
+        </div>
+        <div class="auth-link">
             <a href="{% url 'keyboard:index' %}">← Back to Keyboard</a>
         </div>
     </div>
