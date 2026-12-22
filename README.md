@@ -42,6 +42,16 @@ A visual, interactive logoboard application that allows you to customize keys wi
 
 View the live version at: [https://brigham4210.github.io/Logoboard/](https://brigham4210.github.io/Logoboard/)
 
+## Two versions in this repo
+
+| Folder | What it is | How to run it |
+|---|---|---|
+| `/` (root) | Static logo board: `index.html`, `script.js`, `style.css`. Images are saved in your browser. Includes calculator mode. | Open `index.html`, or use the live demo above (published by GitHub Pages) |
+| [`django/`](django/) | Django version with user accounts, server-side storage, public/private topics and following other users | See [`django/README.md`](django/README.md) |
+
+GitHub Pages only publishes the static version; the Django app needs a Python host.
+For any real deployment of the Django app, set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False` and `DJANGO_ALLOWED_HOSTS`.
+
 ## Technologies Used
 
 - **HTML5**: Structure and markup

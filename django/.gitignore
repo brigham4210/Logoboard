@@ -47,3 +47,6 @@ coverage.xml
 # Migrations (uncomment if you want to ignore them)
 # */migrations/*.py
 # !*/migrations/__init__.py
+
+# Local database (never commit)
+db.sqlite3
