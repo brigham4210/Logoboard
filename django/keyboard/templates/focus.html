@@ -1,0 +1,114 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focused Users' Keyboards</title>
+    <link rel="stylesheet" href="{% static 'keyboard/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'keyboard/css/others.css' %}">
+</head>
+<body>
+    {% include 'user_bar.html' with page_title="Focused Users" %}
+
+    <div class="others-container">
+        <a href="{% url 'keyboard:others' %}" class="back-btn">← Back to All Keyboards</a>
+
+        <h1>Keyboards from Users You Focus</h1>
+
+        {% if topics %}
+            {% for topic in topics %}
+                <div class="topic-item">
+                    <div class="topic-header">
+                        <a href="{% url 'keyboard:view_keyboard' topic.id %}" class="topic-name">
+                            📁 {{ topic.name }}
+                        </a>
+                        <span class="topic-author">
+                            by {% if topic.user.first_name %}{{ topic.user.first_name }} {{ topic.user.last_name }}{% else %}{{ topic.user.username }}{% endif %}
+                        </span>
+                        <button class="follow-btn" data-user-id="{{ topic.user.id }}" data-following="true">
+                            ★ Focusing
+                        </button>
+                        <span class="topic-key-count">
+                            ({{ topic.key_images.count }} key{% if topic.key_images.count != 1 %}s{% endif %})
+                        </span>
+                    </div>
+
+                    {% if topic.key_images.all %}
+                        <div class="keyboard-preview">
+                            {% for key_image in topic.key_images.all %}
+                                <div class="key-preview">
+                                    <img src="{{ key_image.image.url }}" alt="{{ key_image.key_value }}">
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="no-keys">No custom keys in this topic</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-users">
+                You're not focusing on any users yet. Go to "Others" to find users to focus on!
+            </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        // Get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+        
+        // Handle follow button clicks
+        document.querySelectorAll('.follow-btn').forEach(btn => {
+            btn.addEventListener('click', async function(e) {
+                e.preventDefault();
+                const userId = this.getAttribute('data-user-id');
+                const topicItem = this.closest('.topic-item');
+                
+                try {
+                    const response = await fetch(`/toggle-follow/${userId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken,
+                            'Content-Type': 'application/json'
+                        },
+                        credentials: 'same-origin'
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (!data.following) {
+                            // Unfollowed, remove the topic from view
+                            topicItem.style.opacity = '0';
+                            setTimeout(() => {
+                                topicItem.remove();
+                                // Check if there are any topics left
+                                const remainingTopics = document.querySelectorAll('.topic-item');
+                                if (remainingTopics.length === 0) {
+                                    window.location.reload();
+                                }
+                            }, 300);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error toggling follow:', error);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

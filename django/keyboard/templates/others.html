@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Others' Keyboards</title>
+    <link rel="stylesheet" href="{% static 'keyboard/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'keyboard/css/others.css' %}">
+</head>
+<body>
+    {% include 'user_bar.html' with page_title="Others' Keyboards" %}
+
+    <div class="others-container">
+        <a href="{% url 'keyboard:index' %}" class="back-btn">← Back to My Keyboard</a>
+
+        <h1>Explore Others' Keyboards</h1>
+
+        {% if topics %}
+            {% for topic in topics %}
+                <div class="topic-item">
+                    <div class="topic-header">
+                        <a href="{% url 'keyboard:view_keyboard' topic.id %}" class="topic-name">
+                            📁 {{ topic.name }}
+                        </a>
+                        <span class="topic-author">
+                            by {% if topic.user.first_name %}{{ topic.user.first_name }} {{ topic.user.last_name }}{% else %}{{ topic.user.username }}{% endif %}
+                        </span>
+                        <span class="topic-key-count">
+                            ({{ topic.key_images.count }} key{% if topic.key_images.count != 1 %}s{% endif %})
+                        </span>
+                    </div>
+
+                    {% if topic.key_images.all %}
+                        <div class="keyboard-preview">
+                            {% for key_image in topic.key_images.all %}
+                                <div class="key-preview">
+                                    <img src="{{ key_image.image.url }}" alt="{{ key_image.key_value }}">
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="no-keys">No custom keys in this topic</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-users">
+                No other users have created keyboards yet. Be the first to share your creativity!
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
