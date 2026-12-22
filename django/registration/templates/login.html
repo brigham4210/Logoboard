@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Interactive Keyboard</title>
+    <link rel="stylesheet" href="{% static 'keyboard/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'keyboard/css/auth.css' %}">
+</head>
+<body>
+    <div class="auth-container">
+        <h2>Login</h2>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.errors %}
+                        <ul class="errorlist">
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn-submit">Login</button>
+        </form>
+        <div class="auth-link">
+            <a href="{% url 'registration:password_reset' %}">Forgot password?</a>
+        </div>
+        <div class="auth-link">
+            Don't have an account? <a href="{% url 'registration:register' %}">Register here</a>
+        </div>
+    </div>
+</body>
+</html>

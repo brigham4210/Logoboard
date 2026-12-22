@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile - Interactive Keyboard</title>
+    <link rel="stylesheet" href="{% static 'keyboard/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'keyboard/css/auth.css' %}">
+</head>
+<body>
+    {% include 'user_bar.html' with page_title="Edit Profile" %}
+
+    <div class="auth-container">
+        <h2>Edit Profile</h2>
+        
+        <div class="profile-info">
+            <p><strong>Username:</strong> {{ user.username }}</p>
+            <p><strong>Joined:</strong> {{ user.date_joined|date:"F d, Y" }}</p>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group {% if field.name == 'nickname' %}optional-field{% endif %}">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.help_text %}
+                        <div class="helptext">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% if field.errors %}
+                        <ul class="errorlist">
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn-submit">Save Changes</button>
+        </form>
+        <div class="auth-link">
+            <a href="{% url 'registration:password_change' %}">Change Password</a>
+        </div>
+        <div class="auth-link">
+            <a href="{% url 'keyboard:index' %}">← Back to Keyboard</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogoBoard</title>
+    <link rel="stylesheet" href="{% static 'keyboard/css/style.css' %}">
+</head>
+<body>
+    {% include 'user_bar.html' with show_welcome=True %}
+
+    <!-- Topics Bar -->
+    {% if user.is_authenticated %}
+    <div class="topics-bar">
+        <div class="topics-list" id="topicsList"></div>
+        <button class="add-topic-btn" id="addTopicBtn">+ Add Topic</button>
+    </div>
+    {% endif %}
+
+    <div class="keyboard-container">
+        <h1 class="title">Interactive Keyboard</h1>
+        
+        <div class="keyboard-wrapper">
+        <div class="keyboard">
+            <!-- Row 1: Number row -->
+            <div class="row">
+                <div class="key" data-key="`">~<br>`</div>
+                <div class="key" data-key="1">!<br>1</div>
+                <div class="key" data-key="2">@<br>2</div>
+                <div class="key" data-key="3">#<br>3</div>
+                <div class="key" data-key="4">$<br>4</div>
+                <div class="key" data-key="5">%<br>5</div>
+                <div class="key" data-key="6">^<br>6</div>
+                <div class="key" data-key="7">&<br>7</div>
+                <div class="key" data-key="8">*<br>8</div>
+                <div class="key" data-key="9">(<br>9</div>
+                <div class="key" data-key="0">)<br>0</div>
+                <div class="key" data-key="-">_<br>-</div>
+                <div class="key" data-key="=">+<br>=</div>
+                <div class="key backspace" data-key="Backspace">Backspace</div>
+            </div>
+            
+            <!-- Row 2: Q row -->
+            <div class="row">
+                <div class="key tab" data-key="Tab">Tab</div>
+                <div class="key" data-key="q">Q</div>
+                <div class="key" data-key="w">W</div>
+                <div class="key" data-key="e">E</div>
+                <div class="key" data-key="r">R</div>
+                <div class="key" data-key="t">T</div>
+                <div class="key" data-key="y">Y</div>
+                <div class="key" data-key="u">U</div>
+                <div class="key" data-key="i">I</div>
+                <div class="key" data-key="o">O</div>
+                <div class="key" data-key="p">P</div>
+                <div class="key" data-key="[">{<br>[</div>
+                <div class="key" data-key="]">}<br>]</div>
+                <div class="key" data-key="\">|<br>\</div>
+            </div>
+            
+            <!-- Row 3: A row -->
+            <div class="row">
+                <div class="key caps" data-key="CapsLock">Caps Lock</div>
+                <div class="key" data-key="a">A</div>
+                <div class="key" data-key="s">S</div>
+                <div class="key" data-key="d">D</div>
+                <div class="key" data-key="f">F</div>
+                <div class="key" data-key="g">G</div>
+                <div class="key" data-key="h">H</div>
+                <div class="key" data-key="j">J</div>
+                <div class="key" data-key="k">K</div>
+                <div class="key" data-key="l">L</div>
+                <div class="key" data-key=";">:<br>;</div>
+                <div class="key" data-key="'">"<br>'</div>
+                <div class="key enter" data-key="Enter">Enter</div>
+            </div>
+            
+            <!-- Row 4: Z row -->
+            <div class="row">
+                <div class="key shift-left" data-key="ShiftLeft">Shift</div>
+                <div class="key" data-key="z">Z</div>
+                <div class="key" data-key="x">X</div>
+                <div class="key" data-key="c">C</div>
+                <div class="key" data-key="v">V</div>
+                <div class="key" data-key="b">B</div>
+                <div class="key" data-key="n">N</div>
+                <div class="key" data-key="m">M</div>
+                <div class="key" data-key=",">&lt;<br>,</div>
+                <div class="key" data-key=".">><br>.</div>
+                <div class="key" data-key="/">?<br>/</div>
+                <div class="key shift-right" data-key="ShiftRight">Shift</div>
+            </div>
+            
+            <!-- Row 5: Space row -->
+            <div class="row">
+                <div class="key ctrl" data-key="ControlLeft">Ctrl</div>
+                <div class="key meta" data-key="MetaLeft">⌘</div>
+                <div class="key alt" data-key="AltLeft">Alt</div>
+                <div class="key space" data-key=" ">Space</div>
+                <div class="key alt" data-key="AltRight">Alt</div>
+                <div class="key meta" data-key="MetaRight">⌘</div>
+                <div class="key ctrl" data-key="ControlRight">Ctrl</div>
+            </div>
+        </div>
+        
+        <!-- Arrow Keys -->
+        <div class="arrow-section">
+            <div class="arrow-row">
+                <div class="key arrow" data-key="ArrowUp">↑</div>
+            </div>
+            <div class="arrow-row">
+                <div class="key arrow" data-key="ArrowLeft">←</div>
+                <div class="key arrow" data-key="ArrowDown">↓</div>
+                <div class="key arrow" data-key="ArrowRight">→</div>
+            </div>
+        </div>
+        
+        <!-- Number Pad -->
+        <div class="numpad">
+                <div class="numpad-row">
+                    <div class="key" data-key="NumLock">Num</div>
+                    <div class="key" data-key="Numpad/">/</div>
+                    <div class="key" data-key="Numpad*">*</div>
+                    <div class="key" data-key="Numpad-">-</div>
+                </div>
+                <div class="numpad-row">
+                    <div class="key" data-key="Numpad7">7</div>
+                    <div class="key" data-key="Numpad8">8</div>
+                    <div class="key" data-key="Numpad9">9</div>
+                    <div class="key numpad-plus" data-key="Numpad+" rowspan="2">+</div>
+                </div>
+                <div class="numpad-row">
+                    <div class="key" data-key="Numpad4">4</div>
+                    <div class="key" data-key="Numpad5">5</div>
+                    <div class="key" data-key="Numpad6">6</div>
+                </div>
+                <div class="numpad-row">
+                    <div class="key" data-key="Numpad1">1</div>
+                    <div class="key" data-key="Numpad2">2</div>
+                    <div class="key" data-key="Numpad3">3</div>
+                    <div class="key numpad-enter" data-key="NumpadEnter" rowspan="2">Enter</div>
+                </div>
+                <div class="numpad-row">
+                    <div class="key numpad-zero" data-key="Numpad0">0</div>
+                    <div class="key" data-key="Numpad.">.</div>
+                </div>
+            </div>
+        </div>
+        
+        <p class="instruction">Start typing or click the keys to interact!<br>
+        {% if user.is_authenticated %}
+        <small>Double-click a key to upload an image | Right-click to reset to default | Double-click a topic to rename | Click 🌐/🔒 to toggle privacy</small>
+        {% else %}
+        <small>Double-click a key to upload an image | Right-click to reset | Login to save your customizations!</small>
+        {% endif %}
+        </p>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2025 Interactive Keyboard. All rights reserved.</p>
+    </footer>
+
+    <script src="{% static 'keyboard/js/script.js' %}"></script>
+</body>
+</html>

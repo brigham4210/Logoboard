@@ -1,0 +1,302 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ topic.name }} - Keyboard</title>
+    <link rel="stylesheet" href="{% static 'keyboard/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'keyboard/css/others.css' %}">
+    <link rel="stylesheet" href="{% static 'keyboard/css/view_keyboard.css' %}">
+</head>
+<body>
+    {% if topic.user.first_name %}
+        {% include 'user_bar.html' with page_title=topic.name|add:" by "|add:topic.user.first_name|add:" "|add:topic.user.last_name %}
+    {% else %}
+        {% include 'user_bar.html' with page_title=topic.name|add:" by "|add:topic.user.username %}
+    {% endif %}
+
+    <div class="keyboard-container">
+        <!-- User Info Section -->
+        {% if not is_owner %}
+        <div class="user-info-section">
+            <div>
+                <h2>
+                    {% if topic.user.first_name %}{{ topic.user.first_name }} {{ topic.user.last_name }}{% else %}{{ topic.user.username }}{% endif %}'s Keyboards
+                </h2>
+                <p>
+                    {{ user_topics.count }} public topic{% if user_topics.count != 1 %}s{% endif %}
+                </p>
+            </div>
+            <button class="follow-btn" id="followBtn" data-user-id="{{ topic.user.id }}" data-following="{% if is_following %}true{% else %}false{% endif %}">
+                {% if is_following %}★ Focusing{% else %}☆ Focus{% endif %}
+            </button>
+        </div>
+        {% endif %}
+
+        <!-- Topics List -->
+        {% if user_topics.count > 1 %}
+        <div class="topics-list-section">
+            <h3>
+                {% if is_owner %}Your Topics{% else %}All Topics{% endif %}
+            </h3>
+            <div class="topics-nav">
+                {% for user_topic in user_topics %}
+                <a href="{% url 'keyboard:view_keyboard' user_topic.id %}" 
+                   class="topic-pill {% if user_topic.id == topic.id %}active{% endif %}">
+                    📁 {{ user_topic.name }} ({{ user_topic.key_images.count }})
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <h1 class="title">{{ topic.name }}</h1>
+        
+        <div class="keyboard-wrapper">
+        <div class="keyboard" id="viewOnlyKeyboard">
+            <!-- Row 1: Number row -->
+            <div class="row">
+                <div class="key" data-key="`">~<br>`</div>
+                <div class="key" data-key="1">!<br>1</div>
+                <div class="key" data-key="2">@<br>2</div>
+                <div class="key" data-key="3">#<br>3</div>
+                <div class="key" data-key="4">$<br>4</div>
+                <div class="key" data-key="5">%<br>5</div>
+                <div class="key" data-key="6">^<br>6</div>
+                <div class="key" data-key="7">&<br>7</div>
+                <div class="key" data-key="8">*<br>8</div>
+                <div class="key" data-key="9">(<br>9</div>
+                <div class="key" data-key="0">)<br>0</div>
+                <div class="key" data-key="-">_<br>-</div>
+                <div class="key" data-key="=">+<br>=</div>
+                <div class="key backspace" data-key="Backspace">Backspace</div>
+            </div>
+            
+            <!-- Row 2: Q row -->
+            <div class="row">
+                <div class="key tab" data-key="Tab">Tab</div>
+                <div class="key" data-key="q">Q</div>
+                <div class="key" data-key="w">W</div>
+                <div class="key" data-key="e">E</div>
+                <div class="key" data-key="r">R</div>
+                <div class="key" data-key="t">T</div>
+                <div class="key" data-key="y">Y</div>
+                <div class="key" data-key="u">U</div>
+                <div class="key" data-key="i">I</div>
+                <div class="key" data-key="o">O</div>
+                <div class="key" data-key="p">P</div>
+                <div class="key" data-key="[">{<br>[</div>
+                <div class="key" data-key="]">}<br>]</div>
+                <div class="key" data-key="\">|<br>\</div>
+            </div>
+            
+            <!-- Row 3: A row -->
+            <div class="row">
+                <div class="key caps" data-key="CapsLock">Caps Lock</div>
+                <div class="key" data-key="a">A</div>
+                <div class="key" data-key="s">S</div>
+                <div class="key" data-key="d">D</div>
+                <div class="key" data-key="f">F</div>
+                <div class="key" data-key="g">G</div>
+                <div class="key" data-key="h">H</div>
+                <div class="key" data-key="j">J</div>
+                <div class="key" data-key="k">K</div>
+                <div class="key" data-key="l">L</div>
+                <div class="key" data-key=";">:<br>;</div>
+                <div class="key" data-key="'">"<br>'</div>
+                <div class="key enter" data-key="Enter">Enter</div>
+            </div>
+            
+            <!-- Row 4: Z row -->
+            <div class="row">
+                <div class="key shift-left" data-key="ShiftLeft">Shift</div>
+                <div class="key" data-key="z">Z</div>
+                <div class="key" data-key="x">X</div>
+                <div class="key" data-key="c">C</div>
+                <div class="key" data-key="v">V</div>
+                <div class="key" data-key="b">B</div>
+                <div class="key" data-key="n">N</div>
+                <div class="key" data-key="m">M</div>
+                <div class="key" data-key=",">&lt;<br>,</div>
+                <div class="key" data-key=".">><br>.</div>
+                <div class="key" data-key="/">?<br>/</div>
+                <div class="key shift-right" data-key="ShiftRight">Shift</div>
+            </div>
+            
+            <!-- Row 5: Space row -->
+            <div class="row">
+                <div class="key ctrl" data-key="ControlLeft">Ctrl</div>
+                <div class="key meta" data-key="MetaLeft">⌘</div>
+                <div class="key alt" data-key="AltLeft">Alt</div>
+                <div class="key space" data-key=" ">Space</div>
+                <div class="key alt" data-key="AltRight">Alt</div>
+                <div class="key meta" data-key="MetaRight">⌘</div>
+                <div class="key ctrl" data-key="ControlRight">Ctrl</div>
+            </div>
+        </div>
+        
+        <!-- Arrow Keys -->
+        <div class="arrow-section">
+            <div class="arrow-row">
+                <div class="key arrow" data-key="ArrowUp">↑</div>
+            </div>
+            <div class="arrow-row">
+                <div class="key arrow" data-key="ArrowLeft">←</div>
+                <div class="key arrow" data-key="ArrowDown">↓</div>
+                <div class="key arrow" data-key="ArrowRight">→</div>
+            </div>
+        </div>
+        
+        <!-- Number Pad -->
+        <div class="numpad">
+                <div class="numpad-row">
+                    <div class="key" data-key="NumLock">Num</div>
+                    <div class="key" data-key="Numpad/">/</div>
+                    <div class="key" data-key="Numpad*">*</div>
+                    <div class="key" data-key="Numpad-">-</div>
+                </div>
+                <div class="numpad-row">
+                    <div class="key" data-key="Numpad7">7</div>
+                    <div class="key" data-key="Numpad8">8</div>
+                    <div class="key" data-key="Numpad9">9</div>
+                    <div class="key numpad-plus" data-key="Numpad+" rowspan="2">+</div>
+                </div>
+                <div class="numpad-row">
+                    <div class="key" data-key="Numpad4">4</div>
+                    <div class="key" data-key="Numpad5">5</div>
+                    <div class="key" data-key="Numpad6">6</div>
+                </div>
+                <div class="numpad-row">
+                    <div class="key" data-key="Numpad1">1</div>
+                    <div class="key" data-key="Numpad2">2</div>
+                    <div class="key" data-key="Numpad3">3</div>
+                    <div class="key numpad-enter" data-key="NumpadEnter" rowspan="2">Enter</div>
+                </div>
+                <div class="numpad-row">
+                    <div class="key numpad-zero" data-key="Numpad0">0</div>
+                    <div class="key" data-key="Numpad.">.</div>
+                </div>
+            </div>
+        </div>
+        
+        <p class="instruction">
+            <a href="{% url 'keyboard:others' %}" class="back-link">← Back to Others' Keyboards</a>
+        </p>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2025 Interactive Keyboard. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Convert Django data to JavaScript format
+            const keyImagesData = [
+                {% for key_image in key_images %}
+                {
+                    key_value: "{{ key_image.key_value|escapejs }}",
+                    image_url: "{{ key_image.image.url|escapejs }}"
+                }{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ];
+            
+            console.log('Loading', keyImagesData.length, 'key images');
+            
+            // Apply images to keys
+            keyImagesData.forEach(keyData => {
+                const keyElement = document.querySelector(`[data-key="${keyData.key_value}"]`);
+                if (keyElement) {
+                    keyElement.style.backgroundImage = `url('${keyData.image_url}')`;
+                    keyElement.style.backgroundSize = 'cover';
+                    keyElement.style.backgroundPosition = 'center';
+                    keyElement.style.backgroundRepeat = 'no-repeat';
+                    keyElement.style.color = 'transparent';
+                    keyElement.setAttribute('data-has-image', 'true');
+                    console.log('Applied image to key:', keyData.key_value);
+                } else {
+                    console.warn('Key element not found for:', keyData.key_value);
+                }
+            });
+        });
+        
+        // Add keyboard interaction (view-only, just visual feedback)
+        document.addEventListener('keydown', (e) => {
+            const key = e.key === ' ' ? ' ' : e.code;
+            const keyElement = document.querySelector(`[data-key="${key}"], [data-key="${e.key}"]`);
+            if (keyElement) {
+                keyElement.classList.add('active');
+            }
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            const key = e.key === ' ' ? ' ' : e.code;
+            const keyElement = document.querySelector(`[data-key="${key}"], [data-key="${e.key}"]`);
+            if (keyElement) {
+                keyElement.classList.remove('active');
+            }
+        });
+        
+        // Click interaction
+        document.querySelectorAll('.key').forEach(key => {
+            key.addEventListener('click', function() {
+                this.classList.add('active');
+                setTimeout(() => {
+                    this.classList.remove('active');
+                }, 150);
+            });
+        });
+        
+        // Get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+        
+        // Handle follow button
+        const followBtn = document.getElementById('followBtn');
+        if (followBtn) {
+            followBtn.addEventListener('click', async function(e) {
+                e.preventDefault();
+                const userId = this.getAttribute('data-user-id');
+                
+                try {
+                    const response = await fetch(`/toggle-follow/${userId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken,
+                            'Content-Type': 'application/json'
+                        },
+                        credentials: 'same-origin'
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.following) {
+                            this.textContent = '★ Focusing';
+                            this.setAttribute('data-following', 'true');
+                        } else {
+                            this.textContent = '☆ Focus';
+                            this.setAttribute('data-following', 'false');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error toggling follow:', error);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
